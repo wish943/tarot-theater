@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>鎏金秘仪塔罗剧场</title>
+  <style>
+    :root {
+      --black: #090708;
+      --velvet: #140811;
+      --wine: #3d0f19;
+      --purple: #201329;
+      --gold: #d9af57;
+      --gold-soft: #f5d78a;
+      --brass: #a77930;
+      --paper: #e9d8af;
+      --ink: #21170f;
+      --muted: #b89d72;
+      --shadow: rgba(0, 0, 0, .62);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      background: var(--black);
+      color: #f2dfb7;
+      font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+      letter-spacing: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 5%, rgba(245, 205, 122, .18), transparent 34rem),
+        radial-gradient(circle at 18% 20%, rgba(93, 18, 39, .42), transparent 28rem),
+        radial-gradient(circle at 80% 25%, rgba(44, 24, 72, .42), transparent 30rem),
+        linear-gradient(180deg, #080607, #15070d 42%, #080607);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      z-index: 8;
+      background-image:
+        repeating-radial-gradient(circle at 13% 23%, rgba(255,255,255,.5) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 4px);
+      mix-blend-mode: overlay;
+    }
+
+    .stage {
+      position: relative;
+      min-height: 100vh;
+      padding: 22px 22px 120px;
+      isolation: isolate;
+    }
+
+    .stage::before,
+    .stage::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      width: min(23vw, 260px);
+      height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.55), transparent 35%, rgba(0,0,0,.45)),
+        repeating-linear-gradient(90deg, #2f0712 0 18px, #4a101b 18px 34px, #1c0610 34px 51px);
+      box-shadow: inset 0 0 40px rgba(0,0,0,.9), 0 0 42px rgba(0,0,0,.7);
+      filter: saturate(.75);
+      z-index: -1;
+    }
+
+    .stage::before { left: 0; clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); }
+    .stage::after { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 24% 100%); }
+
+    .theater-frame {
+      position: fixed;
+      inset: 16px;
+      border: 1px solid rgba(217, 175, 87, .5);
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: inset 0 0 0 1px rgba(245, 215, 138, .13), 0 0 30px rgba(217, 175, 87, .08);
+    }
+
+    .theater-frame::before,
+    .theater-frame::after {
+      content: "✦";
+      position: absolute;
+      width: 92px;
+      height: 42px;
+      color: rgba(245, 215, 138, .72);
+      font-size: 34px;
+      text-align: center;
+      text-shadow: 0 0 14px rgba(217, 175, 87, .55);
+    }
+
+    .theater-frame::before { left: 8px; top: 4px; }
+    .theater-frame::after { right: 8px; bottom: 4px; transform: rotate(180deg); }
+
+    canvas#particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    header {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: minmax(260px, 420px) 1fr;
+      align-items: start;
+      gap: 18px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      text-align: center;
+      min-width: min(520px, 80vw);
+      padding-top: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 58px);
+      font-weight: 500;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      text-shadow: 0 2px 1px #2b1606, 0 0 30px rgba(217, 175, 87, .28);
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: clamp(13px, 1.35vw, 18px);
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    .status {
+      align-self: stretch;
+      min-height: 92px;
+      padding: 15px 17px;
+      border: 1px solid rgba(217, 175, 87, .45);
+      background: linear-gradient(145deg, rgba(12, 7, 8, .78), rgba(40, 14, 23, .54));
+      box-shadow: 0 16px 35px rgba(0,0,0,.32), inset 0 0 22px rgba(217, 175, 87, .06);
+      backdrop-filter: blur(10px);
+    }
+
+    .status strong {
+      display: block;
+      margin-bottom: 7px;
+      color: #f7d98b;
+      font-size: 15px;
+      letter-spacing: .12em;
+    }
+
+    .status span {
+      display: block;
+      color: #d5c29c;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    #camera {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #cameraStatus {
+      display: block;
+      color: var(--muted);
+      margin-top: 7px;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 28px auto 0;
+      min-height: 650px;
+    }
+
+    .spotlights {
+      position: absolute;
+      inset: -130px 0 auto;
+      height: 560px;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        conic-gradient(from 196deg at 31% 0%, transparent 0 18deg, rgba(245, 215, 138, .12) 24deg 34deg, transparent 42deg),
+        conic-gradient(from 146deg at 68% 0%, transparent 0 18deg, rgba(245, 215, 138, .1) 24deg 34deg, transparent 42deg);
+      filter: blur(1px);
+      opacity: .85;
+    }
+
+    .reading-area {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(300px, 430px);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .table {
+      position: relative;
+      min-height: 590px;
+      border: 1px solid rgba(217, 175, 87, .24);
+      background:
+        radial-gradient(ellipse at 50% 52%, rgba(217, 175, 87, .12), transparent 42%),
+        radial-gradient(ellipse at 50% 76%, #2b0912, #080607 68%);
+      box-shadow: inset 0 0 80px rgba(0,0,0,.8), 0 30px 90px rgba(0,0,0,.52);
+      overflow: hidden;
+    }
+
+    .table::before {
+      content: "";
+      position: absolute;
+      inset: 7%;
+      border-radius: 50%;
+      border: 1px solid rgba(217, 175, 87, .18);
+      box-shadow: 0 0 60px rgba(217, 175, 87, .1), inset 0 0 48px rgba(217, 175, 87, .05);
+    }
+
+    .gesture-flash {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(440px, 70vw);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%) scale(.7);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 8;
+      border: 1px solid rgba(245,215,138,.65);
+      background:
+        radial-gradient(circle, rgba(245,215,138,.28), transparent 28%),
+        conic-gradient(from 0deg, transparent, rgba(245,215,138,.44), transparent, rgba(122,31,43,.3), transparent);
+      box-shadow: 0 0 55px rgba(245,215,138,.28), inset 0 0 55px rgba(245,215,138,.16);
+    }
+
+    .gesture-flash.show {
+      animation: gestureFlash 1.1s ease-out forwards;
+    }
+
+    .gesture-flash::before {
+      content: attr(data-label);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: #f8dc92;
+      font-size: clamp(17px, 2vw, 27px);
+      letter-spacing: .18em;
+      text-shadow: 0 0 18px rgba(245,215,138,.75);
+      white-space: nowrap;
+    }
+
+    @keyframes gestureFlash {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.66) rotate(0deg); }
+      18% { opacity: .95; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.26) rotate(60deg); }
+    }
+
+    .deck {
+      position: absolute;
+      left: 50%;
+      top: 51%;
+      width: min(70vw, 640px);
+      height: 430px;
+      transform: translate(-50%, -50%);
+      perspective: 1200px;
+    }
+
+    .mini-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 92px;
+      height: 150px;
+      margin-left: -46px;
+      margin-top: -75px;
+      border-radius: 10px;
+      transform-style: preserve-3d;
+      transition: transform .9s cubic-bezier(.2,.75,.2,1), filter .7s, opacity .7s;
+      filter: drop-shadow(0 18px 20px rgba(0,0,0,.45));
+    }
+
+    .mini-card .back,
+    .mini-card .front {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: inherit;
+      overflow: hidden;
+      border: 1px solid rgba(245, 215, 138, .62);
+      box-shadow: inset 0 0 0 4px #111, inset 0 0 0 5px rgba(217,175,87,.65);
+    }
+
+    .mini-card .back {
+      background:
+        linear-gradient(rgba(10,8,12,.18), rgba(10,8,12,.18)),
+        url("tarot-card-back.png") center / cover,
+        radial-gradient(circle at 50% 45%, transparent 0 24px, rgba(217,175,87,.85) 25px 27px, transparent 28px),
+        radial-gradient(circle at 50% 45%, rgba(245,215,138,.78) 0 10px, transparent 11px),
+        linear-gradient(135deg, rgba(245,215,138,.22), transparent 28%, rgba(245,215,138,.12) 46%, transparent 70%),
+        repeating-linear-gradient(135deg, rgba(217,175,87,.12) 0 1px, transparent 1px 8px),
+        #130f24;
+    }
+
+    .mini-card .back::before {
+      content: "☉";
+      position: absolute;
+      inset: 20px 12px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(217,175,87,.48);
+      color: rgba(245,215,138,.9);
+      font-size: 40px;
+      text-shadow: 0 0 16px rgba(245,215,138,.55);
+      opacity: 0;
+    }
+
+    .mini-card .back::after {
+      content: "✦   ◐   ✦";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 17px;
+      text-align: center;
+      color: rgba(245,215,138,.82);
+      font-size: 12px;
+      opacity: 0;
+    }
+
+    .mini-card .front {
+      transform: rotateY(180deg);
+      background: #221522;
+    }
+
+    .mini-card.locked {
+      filter: drop-shadow(0 0 22px rgba(245,215,138,.88)) drop-shadow(0 22px 30px rgba(0,0,0,.55));
+    }
+
+    .mini-card.dim {
+      opacity: .28;
+      filter: saturate(.5) brightness(.5);
+    }
+
+    .deck.shuffling .mini-card {
+      animation: cardWhirl 1.65s cubic-bezier(.16,.72,.18,1) both;
+      animation-delay: calc(var(--i) * 24ms);
+    }
+
+    .deck.selecting .mini-card {
+      animation: pulseBack .28s ease-in-out alternate infinite;
+      animation-delay: calc(var(--i) * 33ms);
+    }
+
+    @keyframes cardWhirl {
+      0% { transform: var(--rest) translateZ(0); }
+      36% { transform: rotate(calc(var(--i) * 16deg)) translateX(190px) rotateY(55deg) rotateZ(80deg) translateZ(130px); }
+      70% { transform: rotate(calc(var(--i) * -13deg)) translateX(125px) rotateY(-45deg) rotateZ(-55deg) translateZ(90px); }
+      100% { transform: var(--rest) translateZ(0); }
+    }
+
+    @keyframes pulseBack {
+      from { filter: drop-shadow(0 12px 18px rgba(0,0,0,.42)); }
+      to { filter: drop-shadow(0 0 20px rgba(245,215,138,.6)); }
+    }
+
+    .chosen-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(280px, 58vw);
+      aspect-ratio: 11 / 18;
+      transform: translate(-50%, -50%) scale(.72);
+      opacity: 0;
+      pointer-events: none;
+      perspective: 1400px;
+      transition: opacity .5s, transform .8s cubic-bezier(.16,.75,.2,1);
+      z-index: 7;
+    }
+
+    .chosen-wrap.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .chosen-wrap.flipped .tarot-card {
+      transform: rotateY(0deg);
+    }
+
+    .tarot-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 1s cubic-bezier(.16,.78,.15,1);
+      filter: drop-shadow(0 30px 38px rgba(0,0,0,.58));
+    }
+
+    .tarot-side {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(245,215,138,.72);
+      box-shadow: inset 0 0 0 6px #110c0f, inset 0 0 0 8px rgba(217,175,87,.72), inset 0 0 55px rgba(0,0,0,.45);
+      transition: transform 1s cubic-bezier(.16,.78,.15,1), opacity .55s ease;
+    }
+
+    .tarot-back {
+      opacity: 1;
+      transform: rotateY(0deg);
+      background:
+        linear-gradient(rgba(9,7,10,.08), rgba(9,7,10,.08)),
+        url("tarot-card-back.png") center / cover,
+        radial-gradient(circle at 50% 50%, rgba(245,215,138,.82) 0 25px, #151028 26px 30px, rgba(245,215,138,.72) 31px 33px, transparent 34px),
+        radial-gradient(circle at 50% 50%, transparent 0 76px, rgba(217,175,87,.45) 77px 79px, transparent 80px),
+        radial-gradient(circle at 50% 18%, rgba(245,215,138,.2), transparent 22%),
+        repeating-linear-gradient(135deg, rgba(245,215,138,.16) 0 1px, transparent 1px 9px),
+        linear-gradient(160deg, #171129, #09070d 56%, #291021);
+    }
+
+    .chosen-wrap.flipped .tarot-back {
+      opacity: 0;
+      transform: rotateY(-180deg);
+    }
+
+    .tarot-back::before {
+      content: "◉";
+      position: absolute;
+      inset: 22px;
+      border: 1px solid rgba(217,175,87,.55);
+      color: rgba(245,215,138,.88);
+      display: grid;
+      place-items: center;
+      font-size: 90px;
+      text-shadow: 0 0 28px rgba(245,215,138,.45);
+      opacity: 0;
+    }
+
+    .tarot-back::after,
+    .tarot-front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 0 35%, rgba(255,236,170,.22) 45%, transparent 58% 100%);
+      transform: translateX(var(--shine, -70%));
+      transition: transform .25s ease-out;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .tarot-front {
+      opacity: 0;
+      transform: rotateY(180deg);
+      background:
+        linear-gradient(180deg, rgba(245,215,138,.16), transparent 18% 84%, rgba(245,215,138,.18)),
+        radial-gradient(circle at 50% 34%, rgba(245,215,138,.38), transparent 30%),
+        linear-gradient(160deg, #291729, #111325 56%, #2b1019);
+      color: var(--paper);
+      padding: 13px 13px 12px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 7px;
+    }
+
+    .chosen-wrap.flipped .tarot-front {
+      opacity: 1;
+      transform: rotateY(0deg);
+      z-index: 2;
+    }
+
+    .tarot-front.has-deck-art {
+      background:
+        linear-gradient(180deg, rgba(8,6,8,.08), rgba(8,6,8,.14)),
+        var(--card-art-image) center / cover no-repeat,
+        #17101a;
+    }
+
+    .tarot-front::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(245,215,138,.58);
+      box-shadow: inset 0 0 0 2px rgba(13,8,8,.75), inset 0 0 0 4px rgba(217,175,87,.2);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .card-top,
+    .card-bottom {
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(217,175,87,.48);
+      background:
+        linear-gradient(180deg, rgba(236,212,158,.92), rgba(199,164,93,.78)),
+        #d9c18a;
+      text-align: center;
+      padding: 7px 8px;
+      box-shadow: inset 0 0 16px rgba(217,175,87,.08);
+      color: #21170f;
+    }
+
+    .card-top .number {
+      display: block;
+      color: #2b1b0c;
+      font-size: 14px;
+      letter-spacing: .18em;
+      margin-bottom: 3px;
+    }
+
+    .card-top .name {
+      display: block;
+      color: #21170f;
+      font-size: clamp(15px, 1.7vw, 20px);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .card-top .cn {
+      display: block;
+      color: #4b2f12;
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .card-art {
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(217,175,87,.38);
+      background:
+        radial-gradient(circle at 50% 22%, rgba(239,215,160,.56), transparent 25%),
+        radial-gradient(circle at 50% 43%, rgba(12,10,16,.12) 0 76px, transparent 77px),
+        linear-gradient(180deg, rgba(217,175,87,.16), transparent),
+        #141426;
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    .card-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(245,215,138,.12) 0 1px, transparent 1px 15px),
+        radial-gradient(circle at 20% 24%, rgba(245,215,138,.22), transparent 10%),
+        radial-gradient(circle at 79% 32%, rgba(122,31,43,.24), transparent 14%);
+      opacity: .7;
+    }
+
+    .card-art.has-reference::before {
+      background:
+        linear-gradient(180deg, rgba(11,8,10,.02), rgba(10,7,9,.16)),
+        radial-gradient(circle at 50% 18%, rgba(245,215,138,.18), transparent 22%);
+      opacity: 1;
+    }
+
+    .tarot-front.has-deck-art .card-art {
+      background: transparent !important;
+      border-color: transparent;
+    }
+
+    .tarot-front.has-deck-art .card-art::before,
+    .tarot-front.has-deck-art .card-art .figure,
+    .tarot-front.has-deck-art .card-art .floral,
+    .tarot-front.has-deck-art .card-art .halo,
+    .tarot-front.has-deck-art .card-art .vine,
+    .tarot-front.has-deck-art .card-art .art-lines,
+    .tarot-front.has-deck-art .card-art .symbol {
+      display: none;
+    }
+
+    .card-art.has-reference .figure,
+    .card-art.has-reference .floral {
+      display: none;
+    }
+
+    .card-art.has-reference .halo,
+    .card-art.has-reference .vine,
+    .card-art.has-reference .art-lines {
+      opacity: .34;
+    }
+
+    .halo {
+      position: absolute;
+      left: 50%;
+      top: 12%;
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      border: 2px solid rgba(245,215,138,.58);
+      box-shadow: 0 0 35px rgba(245,215,138,.22), inset 0 0 30px rgba(245,215,138,.16);
+    }
+
+    .figure {
+      position: absolute;
+      left: 50%;
+      bottom: 4%;
+      width: 188px;
+      height: 270px;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .figure::before {
+      content: "";
+      position: absolute;
+      left: 78px;
+      top: 26px;
+      width: 52px;
+      height: 66px;
+      border-radius: 54% 45% 48% 52%;
+      background:
+        radial-gradient(circle at 70% 40%, #5f351f 0 3px, transparent 4px),
+        linear-gradient(90deg, #edcf9c, #d7b37c 68%, #b58458);
+      box-shadow: inset 9px -5px 0 rgba(101,57,36,.16);
+      transform: rotate(-8deg);
+    }
+
+    .figure::after {
+      content: "";
+      position: absolute;
+      left: 32px;
+      top: 82px;
+      width: 132px;
+      height: 178px;
+      border-radius: 56% 44% 28% 30%;
+      background:
+        radial-gradient(circle at 38% 18%, rgba(245,215,138,.42), transparent 18%),
+        repeating-linear-gradient(112deg, rgba(245,215,138,.2) 0 1px, transparent 1px 9px),
+        linear-gradient(130deg, rgba(238,217,166,.85), rgba(111,94,116,.72) 45%, rgba(28,27,53,.9));
+      clip-path: polygon(48% 0, 73% 15%, 98% 100%, 4% 100%, 21% 15%);
+      border: 1px solid rgba(217,175,87,.5);
+    }
+
+    .hair {
+      position: absolute;
+      left: 46px;
+      top: 11px;
+      width: 108px;
+      height: 166px;
+      border-radius: 52% 48% 64% 42%;
+      background:
+        radial-gradient(circle at 70% 21%, transparent 0 25px, rgba(66,34,22,.92) 26px),
+        repeating-linear-gradient(110deg, rgba(245,215,138,.22) 0 1px, transparent 1px 8px),
+        #4c281c;
+      box-shadow: 0 8px 18px rgba(0,0,0,.28);
+      z-index: 1;
+    }
+
+    .arm {
+      position: absolute;
+      z-index: 3;
+      width: 78px;
+      height: 14px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #edcf9c, #c99563);
+      box-shadow: 0 0 0 1px rgba(91,53,28,.2);
+    }
+
+    .arm.left { left: 5px; top: 128px; transform: rotate(40deg); }
+    .arm.right { right: -2px; top: 118px; transform: rotate(-37deg); }
+
+    .floral {
+      position: absolute;
+      inset: auto 16px 16px;
+      height: 82px;
+      z-index: 4;
+      background:
+        radial-gradient(circle at 18% 70%, #d9af57 0 5px, transparent 6px),
+        radial-gradient(circle at 30% 50%, #ead19a 0 6px, transparent 7px),
+        radial-gradient(circle at 78% 68%, #d9af57 0 5px, transparent 6px),
+        radial-gradient(circle at 68% 45%, #ead19a 0 6px, transparent 7px);
+      opacity: .92;
+    }
+
+    .symbol {
+      position: absolute;
+      color: rgba(245,215,138,.9);
+      text-shadow: 0 0 12px rgba(245,215,138,.45);
+      font-size: 20px;
+    }
+    .symbol.a { top: 17px; left: 18px; }
+    .symbol.b { top: 17px; right: 18px; }
+    .symbol.c { bottom: 18px; left: 19px; }
+    .symbol.d { bottom: 18px; right: 19px; }
+
+    .vine {
+      position: absolute;
+      inset: 16px;
+      border-radius: 46% 48% 40% 42%;
+      border-left: 2px solid rgba(217,175,87,.42);
+      border-right: 2px solid rgba(217,175,87,.42);
+      transform: skewY(-5deg);
+      pointer-events: none;
+    }
+
+    .art-lines {
+      position: absolute;
+      inset: 8px;
+      z-index: 5;
+      pointer-events: none;
+      border-radius: 44% 44% 18% 18%;
+      border-top: 2px solid rgba(217,175,87,.56);
+      border-left: 1px solid rgba(217,175,87,.42);
+      border-right: 1px solid rgba(217,175,87,.42);
+      box-shadow: inset 0 0 24px rgba(217,175,87,.08);
+    }
+
+    .card-bottom {
+      font-size: 13px;
+      line-height: 1.35;
+      min-height: 48px;
+      display: grid;
+      place-items: center;
+      color: #21170f;
+    }
+
+    .result-panel {
+      min-height: 500px;
+      padding: 26px;
+      border: 1px solid rgba(217, 175, 87, .42);
+      background:
+        linear-gradient(145deg, rgba(9, 7, 8, .84), rgba(49, 15, 27, .62)),
+        radial-gradient(circle at 50% 0%, rgba(217,175,87,.16), transparent 44%);
+      box-shadow: 0 24px 65px rgba(0,0,0,.5), inset 0 0 45px rgba(217,175,87,.05);
+      backdrop-filter: blur(12px);
+      display: grid;
+      align-content: center;
+    }
+
+    .result-panel h2 {
+      margin: 0 0 8px;
+      color: var(--gold-soft);
+      font-weight: 500;
+      font-size: clamp(24px, 3.2vw, 42px);
+      letter-spacing: .08em;
+    }
+
+    .result-panel .orientation {
+      color: #e7c77b;
+      font-size: 18px;
+      margin-bottom: 18px;
+    }
+
+    .result-panel .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 20px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .keywords li {
+      border: 1px solid rgba(217,175,87,.45);
+      padding: 7px 10px;
+      background: rgba(217,175,87,.08);
+      color: #f0dba7;
+      font-size: 14px;
+    }
+
+    .result-panel p {
+      margin: 0;
+      color: #d7c4a0;
+      line-height: 1.75;
+      font-size: 17px;
+    }
+
+    .empty-copy {
+      text-align: center;
+      color: #bca276;
+    }
+
+    .empty-copy .orb {
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(217,175,87,.5);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255,255,255,.3), transparent 16%),
+        radial-gradient(circle at 50% 62%, rgba(217,175,87,.2), transparent 46%),
+        rgba(255,255,255,.04);
+      box-shadow: inset 0 0 30px rgba(255,255,255,.12), 0 0 42px rgba(217,175,87,.18);
+    }
+
+    .controls {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: min(920px, calc(100vw - 34px));
+      padding: 10px;
+      border: 1px solid rgba(217,175,87,.36);
+      background: rgba(8, 6, 7, .76);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 38px rgba(0,0,0,.45);
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid rgba(217,175,87,.62);
+      background:
+        linear-gradient(180deg, rgba(245,215,138,.18), rgba(77,28,23,.25)),
+        #160d0e;
+      color: #f3d894;
+      font-family: inherit;
+      font-size: 14px;
+      letter-spacing: .08em;
+      padding: 0 16px;
+      cursor: pointer;
+      box-shadow: inset 0 0 16px rgba(217,175,87,.08), 0 8px 18px rgba(0,0,0,.25);
+    }
+
+    button:hover, button:focus-visible {
+      outline: none;
+      border-color: rgba(245,215,138,.94);
+      box-shadow: 0 0 18px rgba(217,175,87,.22), inset 0 0 18px rgba(217,175,87,.12);
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 94px;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 12;
+      opacity: 0;
+      padding: 10px 14px;
+      color: #f3d894;
+      border: 1px solid rgba(217,175,87,.45);
+      background: rgba(9,7,8,.88);
+      transition: opacity .25s, transform .25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .burst {
+      position: fixed;
+      left: var(--x);
+      top: var(--y);
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .burst i {
+      position: absolute;
+      width: 8px;
+      height: 16px;
+      background: var(--c);
+      transform: rotate(var(--r)) translateY(-8px);
+      animation: confetti .9s ease-out forwards;
+      box-shadow: 0 0 12px rgba(245,215,138,.35);
+    }
+
+    @keyframes confetti {
+      to {
+        transform: rotate(var(--r)) translate(var(--dx), var(--dy));
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .stage { padding: 16px 14px 138px; }
+      header {
+        grid-template-columns: 1fr;
+      }
+      .brand { order: -1; min-width: 0; }
+      .reading-area {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .table { min-height: 560px; }
+      .result-panel { min-height: 280px; padding: 21px; }
+      .deck { width: 94vw; transform: translate(-50%, -50%) scale(.88); }
+    }
+
+    @media (max-width: 560px) {
+      .brand h1 { letter-spacing: .06em; }
+      .brand p { letter-spacing: .12em; }
+      .status { min-height: auto; }
+      .mini-card { width: 68px; height: 112px; margin-left: -34px; margin-top: -56px; }
+      .chosen-wrap { width: min(240px, 76vw); }
+      .table { min-height: 500px; }
+      button { flex: 1 1 130px; padding: 0 10px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+  <div class="theater-frame"></div>
+  <video id="camera" playsinline muted></video>
+  <div class="stage">
+    <header>
+      <section class="status" aria-live="polite">
+        <strong id="gestureTitle">张开手掌，唤醒牌阵</strong>
+        <span id="gestureText">也可以使用底部按钮体验完整仪式。摄像头识别成功后，张开手掌洗牌，握拳抽牌，捏合翻牌。</span>
+        <small id="cameraStatus">正在准备隐藏式手势识别；画面不会显示摄像头。</small>
+      </section>
+      <section class="brand">
+        <h1>Tarot Art Nouveau</h1>
+        <p>鎏金秘仪塔罗剧场</p>
+      </section>
+    </header>
+
+    <main>
+      <div class="spotlights"></div>
+      <section class="reading-area">
+        <div class="table" aria-label="塔罗牌阵">
+          <div class="gesture-flash" id="gestureFlash" data-label="张开手掌"></div>
+          <div class="deck" id="deck"></div>
+          <div class="chosen-wrap" id="chosenWrap">
+            <div class="tarot-card" id="chosenCard">
+              <div class="tarot-side tarot-back"></div>
+              <div class="tarot-side tarot-front" id="tarotFront">
+                <div class="card-top">
+                  <span class="number" id="cardNumber">XVII</span>
+                  <span class="name" id="cardName">THE STAR</span>
+                  <span class="cn" id="cardCn">星星</span>
+                </div>
+                <div class="card-art">
+                  <span class="symbol a">✦</span><span class="symbol b">◐</span><span class="symbol c">◉</span><span class="symbol d">✧</span>
+                  <div class="vine"></div>
+                  <div class="halo"></div>
+                  <div class="figure">
+                    <div class="hair"></div>
+                    <div class="arm left"></div>
+                    <div class="arm right"></div>
+                  </div>
+                  <div class="floral"></div>
+                  <div class="art-lines"></div>
+                </div>
+                <div class="card-bottom" id="cardKeywords">希望 · 疗愈 · 灵感</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="result-panel" id="resultPanel">
+          <div class="empty-copy">
+            <div class="orb"></div>
+            <h2>命运尚在帷幕后</h2>
+            <p>让牌阵先被唤醒，再等待那一点金光为你停下。</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <nav class="controls" aria-label="仪式操作">
+    <button id="shuffleBtn">唤醒牌阵</button>
+    <button id="drawBtn" disabled>选择命运之牌</button>
+    <button id="flipBtn" disabled>揭开牌面启示</button>
+    <button id="resetBtn">重新洗牌</button>
+    <button id="saveBtn" disabled>保存牌面</button>
+    <button id="shareBtn" disabled>分享结果</button>
+  </nav>
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const deckEl = $("deck");
+    const chosenWrap = $("chosenWrap");
+    const chosenCard = $("chosenCard");
+    const resultPanel = $("resultPanel");
+    const gestureFlash = $("gestureFlash");
+    const gestureTitle = $("gestureTitle");
+    const gestureText = $("gestureText");
+    const cameraStatus = $("cameraStatus");
+    const video = $("camera");
+
+    const state = {
+      phase: "idle",
+      selected: null,
+      orientation: "正位",
+      lastGesture: "",
+      lastGestureAt: 0,
+      audio: null,
+      sparkleBoost: 0
+    };
+
+    const majorArts = [
+      "major-00-fool.png",
+      "major-01-magician.png",
+      "major-02-high-priestess.png",
+      "major-03-empress.png",
+      "major-04-emperor.png",
+      "major-05-hierophant.png",
+      "major-06-lovers.png",
+      "major-07-chariot.png",
+      "major-08-strength.png",
+      "major-09-hermit.png",
+      "major-10-wheel-of-fortune.png",
+      "major-11-justice.png",
+      "major-12-hanged-man.png",
+      "major-13-death.png",
+      "major-14-temperance.png",
+      "major-15-devil.png",
+      "major-16-tower.png",
+      "major-17-star.png",
+      "major-18-moon.png",
+      "major-19-sun.png",
+      "major-20-judgement.png",
+      "major-21-world.png"
+    ];
+
+    const major = [
+      ["0", "The Fool", "愚者", ["开始", "自由", "冒险"], "新的路正在打开。你不必立刻知道终点，先让心带你跨出第一步。"],
+      ["I", "The Magician", "魔术师", ["意志", "行动", "创造"], "你手里已有足够材料。把分散的想法收束起来，事情会开始回应你。"],
+      ["II", "The High Priestess", "女祭司", ["直觉", "静默", "秘密"], "答案不在喧闹处。放慢一点，你会听见自己早已知道的判断。"],
+      ["III", "The Empress", "女皇", ["丰饶", "滋养", "创造"], "柔软并不等于停滞。照顾好正在生长的东西，它会以更美的形态回应你。"],
+      ["IV", "The Emperor", "皇帝", ["秩序", "边界", "掌控"], "现在需要稳定的结构。把边界立清楚，力量就不会被杂事消耗。"],
+      ["V", "The Hierophant", "教皇", ["传统", "学习", "指引"], "向有经验的人或成熟方法借力。真正的自由有时来自先理解规则。"],
+      ["VI", "The Lovers", "恋人", ["选择", "连结", "真心"], "关系或决定正在照见你的价值观。选那个能让你更诚实的方向。"],
+      ["VII", "The Chariot", "战车", ["推进", "胜利", "自律"], "把心里的两股力量拉到同一个方向。只要不分神，你会穿过阻力。"],
+      ["VIII", "Strength", "力量", ["勇气", "温柔", "耐心"], "最稳的力量不是压制，而是温柔地坚持。你可以慢，但不要放弃。"],
+      ["IX", "The Hermit", "隐者", ["独处", "洞察", "寻光"], "暂时离开别人的声音。你需要的是一盏自己的灯，而不是更多掌声。"],
+      ["X", "Wheel of Fortune", "命运之轮", ["转机", "循环", "变化"], "局面正在转动。不要执着旧剧本，新的机会会从变化里露面。"],
+      ["XI", "Justice", "正义", ["平衡", "因果", "判断"], "事实比情绪更可靠。把账算清，把话说准，答案会变得干净。"],
+      ["XII", "The Hanged Man", "倒吊人", ["停顿", "换位", "释放"], "看似被卡住，其实是在换角度。松开一点，新的理解会浮上来。"],
+      ["XIII", "Death", "死神", ["结束", "蜕变", "重生"], "某个阶段需要谢幕。放下已经完成使命的东西，才有空间长出新的你。"],
+      ["XIV", "Temperance", "节制", ["调和", "疗愈", "流动"], "别急着极端选择。把两边慢慢调匀，真正合适的比例会出现。"],
+      ["XV", "The Devil", "恶魔", ["束缚", "欲望", "清醒"], "看清是什么在牵着你走。承认诱惑之后，你才有机会取回主动权。"],
+      ["XVI", "The Tower", "高塔", ["震动", "真相", "破局"], "不稳的结构会先倒下。它不是惩罚，而是让你离真相更近。"],
+      ["XVII", "The Star", "星星", ["希望", "疗愈", "灵感"], "你正在从混乱中恢复。真正重要的不是立刻抵达，而是重新相信自己正在靠近光。"],
+      ["XVIII", "The Moon", "月亮", ["梦境", "潜意识", "隐秘"], "迷雾里不要急着定论。辨认恐惧和直觉的区别，路会慢慢亮起。"],
+      ["XIX", "The Sun", "太阳", ["明朗", "生命力", "喜悦"], "事情正在变得清楚。允许自己被看见，好消息也会更容易找到你。"],
+      ["XX", "Judgement", "审判", ["觉醒", "召唤", "更新"], "你听见了更深处的召唤。别再用旧身份限制新的自己。"],
+      ["XXI", "The World", "世界", ["完成", "整合", "圆满"], "一个循环正在抵达完整。带着经验走向下一幕，你比从前更完整。"]
+    ];
+
+    const suitMeta = {
+      Wands: { cn: "权杖", tone: "行动、热情与创造力", keys: ["热情", "行动", "生长", "火光"] },
+      Cups: { cn: "圣杯", tone: "情感、关系与内在感受", keys: ["情感", "直觉", "关系", "流动"] },
+      Swords: { cn: "宝剑", tone: "思考、沟通与清醒判断", keys: ["思考", "真相", "决断", "风"] },
+      Pentacles: { cn: "星币", tone: "现实、资源与稳定积累", keys: ["现实", "资源", "稳定", "收获"] }
+    };
+    const ranks = [
+      ["Ace", "一", "萌芽"], ["Two", "二", "选择"], ["Three", "三", "协作"], ["Four", "四", "稳固"],
+      ["Five", "五", "冲突"], ["Six", "六", "回馈"], ["Seven", "七", "等待"], ["Eight", "八", "练习"],
+      ["Nine", "九", "积累"], ["Ten", "十", "完成"], ["Page", "侍从", "讯息"], ["Knight", "骑士", "推进"],
+      ["Queen", "王后", "滋养"], ["King", "国王", "掌控"]
+    ];
+
+    const minor = Object.keys(suitMeta).flatMap((suit) => ranks.map(([rank, cnRank, seed]) => {
+      const meta = suitMeta[suit];
+      return {
+        number: rank,
+        name: `${rank} of ${suit}`,
+        cn: `${meta.cn}${cnRank}`,
+        arcana: meta.cn,
+        keywords: [seed, meta.keys[0], meta.keys[1]],
+        reading: `这张牌把你带到${meta.tone}的主题里。${seed}不是结论，而是一种提醒：先看清你真正想守护什么，再决定下一步如何落地。`
+      };
+    }));
+
+    const tarotDeck = major.map(([number, name, cn, keywords, reading], index) => ({
+      number,
+      name,
+      cn,
+      arcana: "大阿卡那",
+      keywords,
+      reading,
+      art: majorArts[index]
+    }));
+
+    function setStatus(title, text) {
+      gestureTitle.textContent = title;
+      gestureText.textContent = text;
+    }
+
+    function toast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function showGestureEffect(label, kind) {
+      gestureFlash.dataset.label = label;
+      gestureFlash.classList.remove("show");
+      gestureFlash.style.background = kind === "open"
+        ? "radial-gradient(circle, rgba(245,215,138,.32), transparent 30%), conic-gradient(from 0deg, transparent, rgba(245,215,138,.5), transparent, rgba(122,31,43,.24), transparent)"
+        : kind === "fist"
+          ? "radial-gradient(circle, rgba(245,215,138,.42), transparent 24%), conic-gradient(from 40deg, transparent, rgba(245,215,138,.65), transparent 42%, rgba(245,215,138,.55), transparent)"
+          : "radial-gradient(circle, rgba(245,215,138,.45), transparent 18%), conic-gradient(from 100deg, transparent, rgba(245,215,138,.72), transparent 28%, rgba(122,31,43,.38), transparent)";
+      void gestureFlash.offsetWidth;
+      gestureFlash.classList.add("show");
+      state.sparkleBoost = kind === "open" ? 95 : kind === "fist" ? 70 : 115;
+    }
+
+    function ensureAudio() {
+      if (!state.audio) state.audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (state.audio.state === "suspended") state.audio.resume();
+      return state.audio;
+    }
+
+    function tone(freq, duration, type = "sine", gain = .05, delay = 0) {
+      const ctx = ensureAudio();
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      g.gain.setValueAtTime(0, ctx.currentTime + delay);
+      g.gain.linearRampToValueAtTime(gain, ctx.currentTime + delay + .015);
+      g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + delay + duration);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + .05);
+    }
+
+    function noise(duration = .25, gain = .035) {
+      const ctx = ensureAudio();
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * duration, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      const src = ctx.createBufferSource();
+      const g = ctx.createGain();
+      g.gain.value = gain;
+      src.buffer = buffer;
+      src.connect(g).connect(ctx.destination);
+      src.start();
+    }
+
+    const sounds = {
+      shuffle() { noise(.55, .05); tone(540, .12, "triangle", .025, .1); tone(720, .16, "triangle", .018, .24); },
+      lock() { tone(86, .26, "sine", .06); tone(980, .28, "triangle", .045, .22); },
+      flip() { tone(420, .16, "sine", .035); tone(720, .18, "triangle", .035, .12); tone(1170, .12, "square", .015, .24); },
+      reveal() { tone(660, .8, "sine", .035); tone(990, .9, "triangle", .025, .1); }
+    };
+
+    function initDeck() {
+      deckEl.innerHTML = "";
+      const total = 30;
+      for (let i = 0; i < total; i++) {
+        const el = document.createElement("div");
+        el.className = "mini-card";
+        el.style.setProperty("--i", i);
+        const x = (i - (total - 1) / 2) * 15;
+        const y = Math.sin(i * .9) * 18;
+        const r = -22 + i * 1.55 + (i % 3 - 1) * 4;
+        el.style.setProperty("--rest", `translate(${x}px, ${y}px) rotate(${r}deg) rotateY(${(i % 2) * 8 - 4}deg)`);
+        el.style.transform = `var(--rest)`;
+        el.innerHTML = '<div class="back"></div><div class="front"></div>';
+        deckEl.appendChild(el);
+      }
+    }
+
+    function pickCard() {
+      state.selected = tarotDeck[Math.floor(Math.random() * tarotDeck.length)];
+      state.orientation = Math.random() > .5 ? "正位" : "逆位";
+      renderChosen();
+    }
+
+    function renderChosen() {
+      const card = state.selected;
+      if (!card) return;
+      $("cardNumber").textContent = card.number;
+      $("cardName").textContent = card.name.toUpperCase();
+      $("cardCn").textContent = card.cn;
+      $("cardKeywords").textContent = card.keywords.join(" · ");
+      const front = $("tarotFront");
+      const art = document.querySelector(".card-art");
+      const hue = Math.abs([...card.name].reduce((a, c) => a + c.charCodeAt(0), 0)) % 40;
+      if (card.art) {
+        front.classList.add("has-deck-art");
+        front.style.setProperty("--card-art-image", `url("${card.art}")`);
+      } else {
+        front.classList.remove("has-deck-art");
+        art.classList.add("has-reference");
+        art.style.background = `
+          radial-gradient(circle at 50% 26%, rgba(245,215,138,.36), transparent 22%),
+          radial-gradient(circle at 50% 46%, rgba(${35 + hue}, ${24 + hue / 3}, ${42 + hue}, .32) 0 88px, transparent 89px),
+          hsl(${250 + hue} 24% 13%)`;
+      }
+    }
+
+    function renderResult() {
+      const card = state.selected;
+      if (!card) return;
+      const directionText = state.orientation === "正位"
+        ? "正位：能量顺流而来，适合主动回应。"
+        : "逆位：能量暂时受阻，适合先整理内在。";
+      resultPanel.innerHTML = `
+        <h2>${card.name}<br>${card.cn}</h2>
+        <div class="orientation">${state.orientation} · ${card.arcana}</div>
+        <ul class="keywords">${card.keywords.map(k => `<li>${k}</li>`).join("")}</ul>
+        <p>${directionText}${card.reading}</p>
+      `;
+    }
+
+    function burst(x = window.innerWidth / 2, y = window.innerHeight / 2) {
+      const b = document.createElement("div");
+      b.className = "burst";
+      b.style.setProperty("--x", `${x}px`);
+      b.style.setProperty("--y", `${y}px`);
+      const colors = ["#f5d78a", "#d9af57", "#7a1f2b", "#efe0b0"];
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement("i");
+        p.style.setProperty("--r", `${Math.random() * 360}deg`);
+        p.style.setProperty("--dx", `${(Math.random() - .5) * 220}px`);
+        p.style.setProperty("--dy", `${(Math.random() - .8) * 180}px`);
+        p.style.setProperty("--c", colors[i % colors.length]);
+        b.appendChild(p);
+      }
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 1000);
+      state.sparkleBoost = 70;
+    }
+
+    function shuffleDeck() {
+      if (state.phase === "shuffling" || state.phase === "selecting") return;
+      ensureAudio();
+      showGestureEffect("张开手掌", "open");
+      sounds.shuffle();
+      state.phase = "shuffling";
+      chosenWrap.classList.remove("show", "flipped");
+      deckEl.classList.remove("selecting");
+      deckEl.classList.add("shuffling");
+      document.querySelectorAll(".mini-card").forEach(c => c.classList.remove("locked", "dim"));
+      resultPanel.innerHTML = `<div class="empty-copy"><div class="orb"></div><h2>牌阵正在被唤醒</h2><p>金粉从牌缝溢出，命运仍在旋转。</p></div>`;
+      setStatus("握拳，选择命运之牌", "牌阵已经醒来。握拳或点击按钮，让金光在牌背之间寻找你。");
+      $("drawBtn").disabled = true;
+      $("flipBtn").disabled = true;
+      $("saveBtn").disabled = true;
+      $("shareBtn").disabled = true;
+      setTimeout(() => {
+        deckEl.classList.remove("shuffling");
+        state.phase = "ready";
+        $("drawBtn").disabled = false;
+        toast("牌阵已落定");
+      }, 1900);
+    }
+
+    function drawCard() {
+      if (state.phase !== "ready") return;
+      state.phase = "selecting";
+      showGestureEffect("握拳锁定", "fist");
+      sounds.lock();
+      pickCard();
+      deckEl.classList.add("selecting");
+      setStatus("命运正在选择你", "金色光点正在几张牌之间跳动，等待最终停下。");
+      $("drawBtn").disabled = true;
+      const cards = [...document.querySelectorAll(".mini-card")];
+      let step = 0;
+      const timer = setInterval(() => {
+        cards.forEach(c => c.classList.remove("locked"));
+        cards[(step * 7 + Math.floor(Math.random() * 6)) % cards.length].classList.add("locked");
+        step++;
+      }, 145);
+      setTimeout(() => {
+        clearInterval(timer);
+        deckEl.classList.remove("selecting");
+        const chosenIndex = Math.floor(cards.length * .58);
+        cards.forEach((c, i) => c.classList.toggle("dim", i !== chosenIndex));
+        cards[chosenIndex].classList.add("locked");
+        setTimeout(() => {
+          chosenWrap.classList.add("show");
+          state.phase = "drawn";
+          $("flipBtn").disabled = false;
+          setStatus("捏合，揭开牌面启示", "被选中的牌已经来到舞台中央。捏合手势或点击按钮，翻开它。");
+        }, 650);
+      }, 1900);
+    }
+
+    function flipCard() {
+      if (state.phase !== "drawn") return;
+      state.phase = "revealed";
+      showGestureEffect("捏合揭示", "pinch");
+      sounds.flip();
+      chosenWrap.classList.add("flipped");
+      $("flipBtn").disabled = true;
+      burst(window.innerWidth * .42, window.innerHeight * .45);
+      setTimeout(() => {
+        sounds.reveal();
+        renderResult();
+        $("saveBtn").disabled = false;
+        $("shareBtn").disabled = false;
+        setStatus("启示已揭开", "可以重新洗牌，或保存、分享这次抽到的牌面。");
+      }, 760);
+    }
+
+    function resetAll() {
+      state.phase = "idle";
+      state.selected = null;
+      chosenWrap.classList.remove("show", "flipped");
+      deckEl.classList.remove("shuffling", "selecting");
+      document.querySelectorAll(".mini-card").forEach(c => c.classList.remove("locked", "dim"));
+      resultPanel.innerHTML = `<div class="empty-copy"><div class="orb"></div><h2>命运尚在帷幕后</h2><p>让牌阵先被唤醒，再等待那一点金光为你停下。</p></div>`;
+      setStatus("张开手掌，唤醒牌阵", "也可以使用底部按钮体验完整仪式。摄像头识别在后台运行，不会显示摄像头画面。");
+      $("drawBtn").disabled = true;
+      $("flipBtn").disabled = true;
+      $("saveBtn").disabled = true;
+      $("shareBtn").disabled = true;
+    }
+
+    function readingText() {
+      const c = state.selected;
+      if (!c) return "";
+      return `我在鎏金秘仪塔罗剧场抽到了：${c.name} ${c.cn}（${state.orientation}）。关键词：${c.keywords.join("、")}。启示：${c.reading}`;
+    }
+
+    function saveCard() {
+      if (!state.selected) return;
+      const c = state.selected;
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 1260;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 900, 1260);
+      grad.addColorStop(0, "#140b12");
+      grad.addColorStop(.55, "#111527");
+      grad.addColorStop(1, "#3a1018");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 1260);
+      ctx.strokeStyle = "#d9af57";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(48, 48, 804, 1164);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(78, 78, 744, 1104);
+      ctx.fillStyle = "#f5d78a";
+      ctx.textAlign = "center";
+      ctx.font = "52px Georgia";
+      ctx.fillText(c.name.toUpperCase(), 450, 165);
+      ctx.font = "48px serif";
+      ctx.fillText(c.cn, 450, 235);
+      ctx.font = "34px serif";
+      ctx.fillText(`${state.orientation} · ${c.arcana}`, 450, 310);
+      ctx.beginPath();
+      ctx.arc(450, 560, 150, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(245,215,138,.72)";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.font = "130px Georgia";
+      ctx.fillText("☉", 450, 608);
+      ctx.font = "34px serif";
+      ctx.fillText(c.keywords.join(" · "), 450, 830);
+      wrapCanvasText(ctx, c.reading, 450, 930, 670, 46);
+      const a = document.createElement("a");
+      a.download = `${c.cn}-${state.orientation}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      toast("牌面已保存");
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      ctx.fillStyle = "#ead8ad";
+      ctx.font = "30px serif";
+      const chars = text.split("");
+      let line = "";
+      for (const ch of chars) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, y);
+          line = ch;
+          y += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    async function shareResult() {
+      if (!state.selected) return;
+      const text = readingText();
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "鎏金秘仪塔罗剧场", text });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+          toast("结果已复制到剪贴板");
+        } else {
+          toast("当前浏览器不支持分享");
+        }
+      } catch {
+        toast("分享已取消");
+      }
+    }
+
+    $("shuffleBtn").addEventListener("click", shuffleDeck);
+    $("drawBtn").addEventListener("click", drawCard);
+    $("flipBtn").addEventListener("click", flipCard);
+    $("resetBtn").addEventListener("click", () => { ensureAudio(); resetAll(); shuffleDeck(); });
+    $("saveBtn").addEventListener("click", saveCard);
+    $("shareBtn").addEventListener("click", shareResult);
+
+    chosenCard.addEventListener("pointermove", (event) => {
+      const rect = chosenCard.getBoundingClientRect();
+      const pct = ((event.clientX - rect.left) / rect.width) * 140 - 70;
+      chosenCard.style.setProperty("--shine", `${pct}%`);
+    });
+
+    function classifyGesture(landmarks) {
+      const wrist = landmarks[0];
+      const tips = [8, 12, 16, 20];
+      const pips = [6, 10, 14, 18];
+      let open = 0;
+      tips.forEach((tip, i) => { if (landmarks[tip].y < landmarks[pips[i]].y) open++; });
+      const thumbTip = landmarks[4];
+      const indexTip = landmarks[8];
+      const pinch = Math.hypot(thumbTip.x - indexTip.x, thumbTip.y - indexTip.y);
+      const palmSpan = Math.hypot(landmarks[5].x - landmarks[17].x, landmarks[5].y - landmarks[17].y);
+      const fistDist = tips.reduce((sum, tip) => sum + Math.hypot(landmarks[tip].x - wrist.x, landmarks[tip].y - wrist.y), 0) / tips.length;
+      if (pinch < Math.max(.035, palmSpan * .36)) return "pinch";
+      if (open >= 4) return "open";
+      if (open <= 1 && fistDist < .32) return "fist";
+      return "unknown";
+    }
+
+    function handleGesture(gesture) {
+      const now = Date.now();
+      if (gesture === "unknown") return;
+      if (gesture === state.lastGesture && now - state.lastGestureAt < 1700) return;
+      if (now - state.lastGestureAt < 900) return;
+      state.lastGesture = gesture;
+      state.lastGestureAt = now;
+      if (gesture === "open" && (state.phase === "idle" || state.phase === "revealed")) shuffleDeck();
+      if (gesture === "fist" && state.phase === "ready") drawCard();
+      if (gesture === "pinch" && state.phase === "drawn") flipCard();
+    }
+
+    async function initHands() {
+      if (!window.Hands || !window.Camera) {
+        cameraStatus.textContent = "手势模型未加载，已启用按钮备用操作。";
+        return;
+      }
+      try {
+        const hands = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
+        hands.setOptions({
+          maxNumHands: 1,
+          modelComplexity: 1,
+          minDetectionConfidence: .68,
+          minTrackingConfidence: .62
+        });
+        hands.onResults((results) => {
+          if (!results.multiHandLandmarks || !results.multiHandLandmarks.length) {
+            cameraStatus.textContent = "等待手掌进入画面。";
+            return;
+          }
+          const gesture = classifyGesture(results.multiHandLandmarks[0]);
+          const label = gesture === "open" ? "张开手掌" : gesture === "fist" ? "握拳" : gesture === "pinch" ? "捏合" : "识别中";
+          cameraStatus.textContent = `已识别：${label}`;
+          handleGesture(gesture);
+        });
+        const camera = new Camera(video, {
+          onFrame: async () => { await hands.send({ image: video }); },
+          width: 320,
+          height: 240
+        });
+        await camera.start();
+        cameraStatus.textContent = "隐藏式手势识别已启动，等待手势。";
+      } catch (error) {
+        cameraStatus.textContent = "摄像头不可用，已启用按钮备用操作。";
+      }
+    }
+
+    const particleCanvas = $("particles");
+    const pctx = particleCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      particleCanvas.width = window.innerWidth * devicePixelRatio;
+      particleCanvas.height = window.innerHeight * devicePixelRatio;
+      pctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+
+    function seedParticles() {
+      particles = Array.from({ length: 130 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - .5) * .22,
+        vy: -.08 - Math.random() * .28,
+        r: .6 + Math.random() * 1.8,
+        a: .18 + Math.random() * .58
+      }));
+    }
+
+    function animateParticles() {
+      pctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const extra = state.sparkleBoost > 0 ? 18 : 0;
+      if (state.sparkleBoost > 0) state.sparkleBoost--;
+      for (let i = 0; i < extra; i++) {
+        particles.push({
+          x: window.innerWidth * (.32 + Math.random() * .36),
+          y: window.innerHeight * (.38 + Math.random() * .28),
+          vx: (Math.random() - .5) * 2.4,
+          vy: (Math.random() - .7) * 2.1,
+          r: 1 + Math.random() * 2.6,
+          a: .55 + Math.random() * .35
+        });
+      }
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.a *= p.y < -10 ? 1 : .999;
+        if (p.y < -20 || p.x < -20 || p.x > window.innerWidth + 20 || p.a < .05) {
+          p.x = Math.random() * window.innerWidth;
+          p.y = window.innerHeight + 10;
+          p.vx = (Math.random() - .5) * .22;
+          p.vy = -.08 - Math.random() * .28;
+          p.a = .18 + Math.random() * .58;
+        }
+        pctx.beginPath();
+        pctx.fillStyle = `rgba(245, 215, 138, ${p.a})`;
+        pctx.shadowColor = "rgba(245, 215, 138, .6)";
+        pctx.shadowBlur = 10;
+        pctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pctx.fill();
+      });
+      if (particles.length > 230) particles.splice(0, particles.length - 160);
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener("resize", () => { resizeCanvas(); seedParticles(); });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "1") shuffleDeck();
+      if (event.key === "2") drawCard();
+      if (event.key === "3") flipCard();
+    });
+
+    initDeck();
+    resizeCanvas();
+    seedParticles();
+    animateParticles();
+    initHands();
+  </script>
+</body>
+</html>
